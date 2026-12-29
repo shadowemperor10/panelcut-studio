@@ -1,6 +1,6 @@
 # PanelCut Studio
 
-High-accuracy manhwa, manhua, and manga panel cutter and smart webtoon slicer — runs 100% client-side with zero uploads.
+High-accuracy manhwa, manhua, and manga panel cutter and smart webtoon slicer — made by **k1llez.tt**.
 
 ## Features
 
