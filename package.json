@@ -1,0 +1,15 @@
+{
+  "name": "panelcut-studio",
+  "version": "1.0.0",
+  "description": "High-accuracy manhwa, manhua, and manga panel cutter and smart webtoon slicer.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node tests/verify_engine.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

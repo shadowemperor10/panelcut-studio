@@ -1,0 +1,14 @@
+.git/
+.env*
+.gemini/
+.cache/
+.android/
+.gradle/
+.npm/
+.bash*
+.profile
+upload/
+tests/
+node_modules/.cache/
+*.log
+*.map

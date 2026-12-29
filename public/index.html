@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PanelCut Studio — Precision Manhwa, Manhua &amp; Manga Panel Cutter</title>
+  <meta name="description" content="Cut manhwa, manhua, and manga panels with high accuracy. Smart gutter, gradient, speech bubble, and 2D RTL/LTR panel detection with live visual editing and ZIP export." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#cf4a2b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PanelCut" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cf4a2b'/%3E%3Crect x='6' y='6' width='20' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Crect x='6' y='19' width='8' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Crect x='18' y='19' width='8' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Cline x1='4' y1='16' x2='28' y2='16' stroke='%23fff' stroke-width='1.8' stroke-dasharray='2.5 2.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/studio.css?v=4" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="7" rx="1.2" />
+            <rect x="3" y="14" width="8" height="7" rx="1.2" />
+            <rect x="14" y="14" width="7" height="7" rx="1.2" />
+            <path d="M1 12h22" stroke-dasharray="2.5 2.5" stroke-width="1.6" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">PanelCut Studio</h1>
+          <span class="brand-tag">Local &amp; private · never uploads</span>
+        </div>
+      </div>
+
+      <div id="mobileViewTabs" class="mobile-view-tabs hidden" role="tablist" aria-label="Workspace view">
+        <button id="tabInspector" class="seg-btn active" type="button" role="tab" aria-selected="true">Inspector</button>
+        <button id="tabResults" class="seg-btn" type="button" role="tab" aria-selected="false">Panels (<span id="mobilePanelCount">0</span>)</button>
+      </div>
+
+      <div class="topbar-actions">
+        <label for="fileInput" id="btnAddMoreTop" class="btn btn-sm hidden" role="button" tabindex="0">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Add Images
+        </label>
+        <button id="btnClearAll" class="btn btn-sm btn-danger-soft hidden" type="button">Clear</button>
+        <button id="btnThemeToggle" class="btn btn-icon btn-sm" type="button" title="Toggle light/dark studio theme" aria-label="Toggle theme">
+          <svg id="iconSun" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="iconMoon" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="busyBar" class="busy-bar hidden" aria-hidden="true"></div>
+
+    <!-- Hidden shared file inputs (opacity:0 positioned safely so mobile WebViews allow native clicks) -->
+    <input id="fileInput" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp,.zip,.cbz,application/zip" multiple class="file-input-native" />
+    <input id="folderInput" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" webkitdirectory directory multiple class="file-input-native" />
+
+    <!-- Empty Landing State -->
+    <main id="emptyStage" class="empty-stage">
+      <div class="hero-copy">
+        <h2>Cut every comic panel cleanly — zero sliced faces or bubbles.</h2>
+        <p>Detects white, black, colored, and gradient gutters, keeps floating speech bubbles intact, splits 2D manga pages in exact reading order, and handles full chapters (images, folders, or .zip / .cbz).</p>
+      </div>
+
+      <div id="dropzoneHero" class="dropzone-hero">
+        <div class="drop-icon-box" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="drop-title">Drop comic strips, manga pages, or full-chapter .zip / .cbz</div>
+        <div class="drop-hint">JPG, PNG, WebP, AVIF, ZIP, CBZ · Streaming full-chapter engine · Paste with Ctrl+V · Processed privately on your device</div>
+        <div class="upload-btn-row">
+          <label for="fileInput" id="btnBrowseFiles" class="btn btn-primary" role="button" tabindex="0">Choose Images / ZIP</label>
+          <label for="folderInput" id="btnBrowseFolder" class="btn" role="button" tabindex="0" title="Import an entire downloaded chapter folder">Import Folder</label>
+        </div>
+      </div>
+
+      <div class="sample-strip">
+        <span class="sample-label">Try instant demo:</span>
+        <button id="btnDemoManhwa" class="sample-card" type="button">
+          <img src="./samples/demo_manhwa_strip.jpg" alt="Demo manhwa vertical strip" class="sample-thumb" />
+          <span class="sample-meta">
+            <strong>Manhwa Strip</strong>
+            <span>Black, gradient &amp; bubble</span>
+          </span>
+        </button>
+        <button id="btnDemoManga" class="sample-card" type="button">
+          <img src="./samples/demo_manga_page.jpg" alt="Demo manga 5-panel page" class="sample-thumb" />
+          <span class="sample-meta">
+            <strong>Manga Page (RTL)</strong>
+            <span>5 panels w/ pop-out hair</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="cap-row">
+        <div class="cap-item">
+          <strong>Manhwa &amp; Manhua Engine</strong>
+          <span>Handles solid black, white, tinted, and smooth gradient gutters, touching borders, side-by-side splits, and floating dialogue bubbles.</span>
+        </div>
+        <div class="cap-item">
+          <strong>Safe Webtoon Ratio Slicer</strong>
+          <span>Replaces blind fixed-height slicing with minimum-cost gutter cuts inside Webtoon (800×1280), Tapas, 9:16, or custom limits.</span>
+        </div>
+        <div class="cap-item">
+          <strong>2D Manga Grid Extractor</strong>
+          <span>Exterior flood-fill and border-bridge splitting preserve pop-out hair and separate slanted or tightly nested panels in RTL or LTR order.</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Active Studio Workspace -->
+    <section id="studioStage" class="studio-stage hidden" aria-label="Panel cutter workspace">
+      <!-- File Queue Strip -->
+      <div class="file-bar">
+        <div id="fileQueue" class="file-queue" aria-label="Uploaded images (drag to reorder)"></div>
+        <div class="file-bar-right">
+          <label id="stitchWrap" class="switch-inline" title="Combine multiple strip files seamlessly so panels spanning a file boundary stay whole">
+            <input id="chkStitch" type="checkbox" checked />
+            <span>Stitch strip</span>
+          </label>
+          <span id="totalSizeLabel" class="mono" style="font-size:11.5px;color:var(--ink-muted);"></span>
+        </div>
+      </div>
+
+      <!-- Mode & Primary Controls Bar -->
+      <div class="control-bar">
+        <div class="control-group">
+          <div class="segmented" role="group" aria-label="Detection mode">
+            <button id="modeAuto" class="seg-btn active" type="button" data-mode="auto">Auto</button>
+            <button id="modeStrip" class="seg-btn" type="button" data-mode="strip">Manhwa / Strip</button>
+            <button id="modeSafeSlice" class="seg-btn" type="button" data-mode="safe-slice">Safe Slice</button>
+            <button id="modeManga" class="seg-btn" type="button" data-mode="manga">Manga Page</button>
+          </div>
+
+          <!-- Context control: Bubble mode (Strip) -->
+          <div id="ctrlBubbleWrap" class="control-group" style="gap:6px;">
+            <span class="control-label">Bubbles</span>
+            <select id="selBubbleMode" class="select-input" aria-label="Floating speech bubble handling">
+              <option value="keep-separate">Keep Separate (tight)</option>
+              <option value="attach-smart">Attach to Panel</option>
+              <option value="skip-text">Art Only (skip text)</option>
+            </select>
+          </div>
+
+          <!-- Context control: Platform ratio (Safe Slice) -->
+          <div id="ctrlPlatformWrap" class="control-group hidden" style="gap:6px;">
+            <span class="control-label">Ratio</span>
+            <select id="selPlatform" class="select-input" aria-label="Platform slicing ratio">
+              <option value="webtoon">Webtoon (800×1280)</option>
+              <option value="tapas">Tapas (940×1200)</option>
+              <option value="reels">9:16 Vertical</option>
+              <option value="portrait">4:5 Post</option>
+              <option value="square">1:1 Square</option>
+              <option value="custom">Custom ratio</option>
+            </select>
+            <input id="inpCustomRatio" class="num-input hidden" type="number" step="0.1" min="0.5" max="4" value="1.6" title="Max height / width ratio" aria-label="Custom height to width ratio" />
+          </div>
+
+          <!-- Context control: Reading order (Manga) -->
+          <div id="ctrlReadingWrap" class="control-group hidden" style="gap:6px;">
+            <span class="control-label">Order</span>
+            <select id="selReadingOrder" class="select-input" aria-label="Reading order">
+              <option value="rtl">RTL (Japanese Manga)</option>
+              <option value="ltr">LTR (Manhua / Comic)</option>
+            </select>
+          </div>
+
+          <button id="btnToggleTuning" class="btn btn-sm" type="button" aria-expanded="false" aria-controls="tuningDrawer">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg>
+            Precision
+          </button>
+        </div>
+
+        <div id="statsPills" class="stats-pills" aria-live="polite"></div>
+      </div>
+
+      <!-- Collapsible Precision Tuning Drawer -->
+      <div id="tuningDrawer" class="tuning-drawer hidden">
+        <div class="tuning-field">
+          <div class="tuning-field-row">
+            <label for="rngSensitivity">Gutter Sensitivity</label>
+            <span id="valSensitivity" class="tuning-val">55</span>
+          </div>
+          <input id="rngSensitivity" type="range" min="10" max="95" value="55" />
+        </div>
+
+        <div class="tuning-field">
+          <div class="tuning-field-row">
+            <label for="rngMinPanel">Min Panel Height</label>
+            <span id="valMinPanel" class="tuning-val">14%</span>
+          </div>
+          <input id="rngMinPanel" type="range" min="6" max="35" value="14" />
+        </div>
+
+        <div class="tuning-field">
+          <div class="tuning-field-row">
+            <label for="rngPadding">Safety Padding</label>
+            <span id="valPadding" class="tuning-val">4 px</span>
+          </div>
+          <input id="rngPadding" type="range" min="0" max="24" value="4" />
+        </div>
+
+        <div class="tuning-toggles">
+          <label class="switch-inline" title="Detect and split touching panels separated by thin black/white lines or abrupt color jumps">
+            <input id="chkHardBorders" type="checkbox" checked />
+            <span>Hard border seams</span>
+          </label>
+          <label class="switch-inline" title="Split side-by-side 2-column panels inside vertical manhwa strips">
+            <input id="chkSideBySide" type="checkbox" checked />
+            <span>Side-by-side splits</span>
+          </label>
+          <label class="switch-inline" title="Trim blank left/right side margins around panels">
+            <input id="chkTrimMargins" type="checkbox" checked />
+            <span>Trim side margins</span>
+          </label>
+          <label class="switch-inline" title="Avoid empty pure-gutter slices in Safe Slice mode">
+            <input id="chkSkipBlank" type="checkbox" checked />
+            <span>Skip blank slices</span>
+          </label>
+          <label class="switch-inline" title="Mask neighbor corners out of slanted diagonal manga panels on export">
+            <input id="chkDiagMask" type="checkbox" />
+            <span>Diagonal corner mask</span>
+          </label>
+          <button id="btnResetDefaults" class="btn btn-sm btn-subtle" type="button">Reset Defaults</button>
+        </div>
+      </div>
+
+      <!-- Main Split Workspace -->
+      <div id="workspace" class="workspace" data-mobile-view="inspector">
+        <!-- Left Pane: Visual Strip / Page Inspector -->
+        <section class="pane pane-inspector" aria-label="Interactive panel inspector">
+          <div class="pane-toolbar">
+            <div class="toolbar-cluster" role="group" aria-label="Editing tools">
+              <button id="toolAdjust" class="tool-btn active" type="button" data-tool="adjust" title="Select panels and drag edges to adjust">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+                Adjust
+              </button>
+              <button id="toolSplit" class="tool-btn" type="button" data-tool="split" title="Click anywhere to split a panel (hold Shift for vertical split)">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                Split
+              </button>
+              <button id="toolDraw" class="tool-btn" type="button" data-tool="draw" title="Click and drag to draw a new panel box">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Draw
+              </button>
+
+              <span class="tool-sep" aria-hidden="true"></span>
+
+              <button id="btnUndo" class="tool-btn" type="button" title="Undo (Ctrl+Z)" disabled>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              </button>
+              <button id="btnRedo" class="tool-btn" type="button" title="Redo (Ctrl+Shift+Z)" disabled>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+              </button>
+              <button id="btnReauto" class="tool-btn" type="button" title="Re-run automatic detection">Auto-ReCut</button>
+            </div>
+
+            <div class="toolbar-cluster">
+              <button id="btnToggleSignal" class="tool-btn" type="button" title="Toggle row energy profile beside strip">Signal</button>
+              <span class="tool-sep" aria-hidden="true"></span>
+              <button id="btnZoomOut" class="tool-btn" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+              <span id="zoomReadout" class="zoom-readout">Fit</span>
+              <button id="btnZoomIn" class="tool-btn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+              <button id="btnZoomFit" class="tool-btn" type="button" title="Fit width">Fit</button>
+            </div>
+          </div>
+
+          <!-- Selected Panel Quick Edit Bar -->
+          <div id="selectionBar" class="selection-bar hidden">
+            <div class="selection-info">
+              <span id="selBadge" class="sel-badge">#01</span>
+              <span id="selDims" class="mono" style="color:var(--ink-secondary);">0×0</span>
+              <span id="selWarn" class="sel-warn hidden"></span>
+            </div>
+            <div class="toolbar-cluster">
+              <button id="btnSelToggleExclude" class="btn btn-sm" type="button">Exclude</button>
+              <button id="btnSelMergeNext" class="btn btn-sm" type="button" title="Merge with next panel">Merge ↓</button>
+              <button id="btnSelTrim" class="btn btn-sm" type="button" title="Tight-trim empty margins">Trim Tight</button>
+              <button id="btnSelDownload" class="btn btn-sm" type="button">Save</button>
+              <button id="btnSelDelete" class="btn btn-sm btn-danger-soft" type="button" title="Delete panel box">Delete</button>
+            </div>
+          </div>
+
+          <div id="inspectorViewport" class="inspector-viewport">
+            <div class="stage-wrap">
+              <canvas id="energyProfileCanvas" class="energy-profile hidden" width="58" height="400" title="Row content energy profile (bars below dashed line are detected gutters)"></canvas>
+              <div id="comicCanvasStack" class="comic-canvas-stack">
+                <div id="sourceImagesContainer"></div>
+                <div id="overlayLayer" class="overlay-layer"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Pane: Extracted Panel Results & Export -->
+        <section class="pane pane-results" aria-label="Sliced panel results">
+          <div class="pane-toolbar">
+            <div class="filter-pills" role="group" aria-label="Filter results">
+              <button id="fltAll" class="filter-pill active" type="button" data-filter="all">All</button>
+              <button id="fltPanels" class="filter-pill" type="button" data-filter="panel">Panels</button>
+              <button id="fltBubbles" class="filter-pill" type="button" data-filter="bubble">Bubbles</button>
+              <button id="fltWarnings" class="filter-pill" type="button" data-filter="warn">Review</button>
+              <button id="fltExcluded" class="filter-pill" type="button" data-filter="excluded">Excluded</button>
+            </div>
+
+            <div class="toolbar-cluster">
+              <span class="control-label">BG</span>
+              <div class="segmented" style="padding:2px;">
+                <button id="bgChecker" class="seg-btn active" type="button" data-bg="checker" style="height:22px;padding:0 7px;font-size:11px;">Grid</button>
+                <button id="bgLight" class="seg-btn" type="button" data-bg="light" style="height:22px;padding:0 7px;font-size:11px;">Light</button>
+                <button id="bgDark" class="seg-btn" type="button" data-bg="dark" style="height:22px;padding:0 7px;font-size:11px;">Dark</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="resultsScroll" class="results-scroll">
+            <div id="resultsGrid" class="results-grid"></div>
+            <div id="resultsEmpty" class="results-empty hidden">No panels match this filter.</div>
+          </div>
+
+          <!-- Sticky Export Dock -->
+          <footer class="export-dock">
+            <div class="export-options-grid">
+              <div class="export-field">
+                <label for="selFormat">Format</label>
+                <select id="selFormat" class="select-input">
+                  <option value="image/png">PNG</option>
+                  <option value="image/jpeg">JPG</option>
+                  <option value="image/webp">WebP</option>
+                </select>
+              </div>
+              <div class="export-field">
+                <label for="selResize">Width</label>
+                <select id="selResize" class="select-input">
+                  <option value="orig">Original</option>
+                  <option value="800">800 px</option>
+                  <option value="940">940 px</option>
+                  <option value="1080">1080 px</option>
+                </select>
+              </div>
+              <div class="export-field">
+                <label for="selFraming">Framing</label>
+                <select id="selFraming" class="select-input">
+                  <option value="tight">Tight</option>
+                  <option value="9:16">9:16</option>
+                  <option value="4:5">4:5</option>
+                  <option value="1:1">1:1</option>
+                </select>
+              </div>
+              <div class="export-field">
+                <label for="selPadFill">Pad Fill</label>
+                <select id="selPadFill" class="select-input">
+                  <option value="auto">Edge match</option>
+                  <option value="#000000">Black</option>
+                  <option value="#ffffff">White</option>
+                  <option value="blur">Blur fill</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="exportProgressWrap" class="progress-track hidden" aria-hidden="true">
+              <div id="exportProgressFill" class="progress-fill"></div>
+            </div>
+
+            <div class="export-cta-row">
+              <div id="exportSummary" class="export-summary mono">0 panels ready</div>
+              <button id="btnDownloadZip" class="btn btn-primary" type="button" disabled>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download All (.zip)
+              </button>
+            </div>
+          </footer>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- Full-Resolution Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-card">
+      <div class="lightbox-header">
+        <div class="lightbox-title">
+          <span id="lightboxBadge" class="sel-badge">#01</span>
+          <span id="lightboxTitle">Panel Preview</span>
+        </div>
+        <div class="toolbar-cluster">
+          <button id="btnLbToggleExclude" class="btn btn-sm" type="button">Exclude</button>
+          <button id="btnLbDownload" class="btn btn-sm btn-primary" type="button">Download Panel</button>
+          <button id="btnLbClose" class="btn btn-icon btn-sm" type="button" aria-label="Close preview">✕</button>
+        </div>
+      </div>
+      <div id="lightboxStage" class="lightbox-stage backdrop-checker">
+        <button id="btnLbPrev" class="lightbox-nav prev" type="button" aria-label="Previous panel">‹</button>
+        <img id="lightboxImg" alt="Full-resolution panel preview" />
+        <button id="btnLbNext" class="lightbox-nav next" type="button" aria-label="Next panel">›</button>
+      </div>
+      <div class="lightbox-footer">
+        <span id="lightboxMeta" class="mono"></span>
+        <span>Use ← / → keys to navigate · Esc to close</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js?v=4"></script>
+</body>
+</html>
